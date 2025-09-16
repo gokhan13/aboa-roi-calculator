@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş ROI & ROAS Hesaplayıcı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 30px #1f2937 inset !important; /* bg-gray-800 */
+            -webkit-text-fill-color: #f3f4f6 !important;
+        }
+        .result-card h3, .analysis-card h3 {
+            transition: color 0.3s ease;
+        }
+        .result-card.positive h3 { color: #4ade80; } /* green-400 */
+        .result-card.negative h3 { color: #ef4444; } /* red-500 */
+        .tab-btn.active {
+            background-color: #ef4444; /* red-500 */
+            color: #ffffff;
+            border-bottom-color: transparent;
+        }
+        .tab-btn {
+             border-bottom: 2px solid transparent;
+        }
+        .tab-container {
+            overflow-x: auto;
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .tab-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        /* Custom Slider Styles */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #374151; /* gray-700 */
+            border-radius: 5px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ef4444; /* red-500 */
+            cursor: pointer;
+            margin-top: -6px;
+            transition: transform 0.2s ease;
+        }
+        input[type=range]:hover::-webkit-slider-thumb {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-5xl bg-gray-900 rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-700">
+        
+        <div class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-red-500">Pazarlama Analiz Platformu</h1>
+            <p class="text-gray-400 mt-2">Farklı iş modelleri için kârlılık, büyüme ve verimlilik metriklerinizi tek yerden yönetin.</p>
+        </div>
+
+        <!-- Sekme Navigasyonu -->
+        <div class="mb-6 border-b border-gray-700 tab-container">
+            <div class="flex flex-nowrap">
+                <button data-tab="guide" class="tab-btn active text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">Kılavuz</button>
+                <button data-tab="general" class="tab-btn text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">Genel Kampanya</button>
+                <button data-tab="ecommerce" class="tab-btn text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">E-Ticaret</button>
+                <button data-tab="leadgen" class="tab-btn text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">Lead Generation</button>
+                <button data-tab="saas" class="tab-btn text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">SaaS / Abonelik</button>
+                <button data-tab="scenario" class="tab-btn text-gray-300 py-3 px-4 sm:px-6 font-semibold rounded-t-lg transition whitespace-nowrap">Senaryo Simülatörü</button>
+            </div>
+        </div>
+
+        <!-- Sekme İçerikleri -->
+        <div id="tab-content">
+            <!-- Kılavuz Sekmesi -->
+            <div id="guide" class="tab-pane">
+                <!-- Content is populated by JS -->
+            </div>
+
+            <!-- Genel Kampanya Sekmesi -->
+            <div id="general" class="tab-pane hidden">
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <form id="general-form" class="space-y-5">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">Genel Kampanya Girdileri</h2>
+                        <div><label for="g_budget" class="block text-sm font-medium text-gray-300 mb-2">Reklam Bütçesi (₺)</label><input type="number" id="g_budget" placeholder="100000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="100000"></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label for="g_cpc" class="block text-sm font-medium text-gray-300 mb-2">CPC</label><input type="number" id="g_cpc" placeholder="6.0" step="0.01" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="6.0"></div>
+                            <div><label for="g_cr" class="block text-sm font-medium text-gray-300 mb-2">Dönüşüm Oranı (CR %)</label><input type="number" id="g_cr" placeholder="1.8" step="0.01" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="1.8"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label for="g_aov" class="block text-sm font-medium text-gray-300 mb-2">Ortalama Sipariş Değeri (AOV)</label><input type="number" id="g_aov" placeholder="900" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="900"></div>
+                             <div><label for="g_margin" class="block text-sm font-medium text-gray-300 mb-2">Brüt Kâr Marjı (%)</label><input type="number" id="g_margin" placeholder="45" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="45"></div>
+                        </div>
+                        <div><label for="g_fixed_costs" class="block text-sm font-medium text-gray-300 mb-2">Sabit Maliyetler (₺)</label><input type="number" id="g_fixed_costs" placeholder="15000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3 focus:ring-2 focus:ring-red-500 transition" value="15000"></div>
+                    </form>
+                    <div id="general-results" class="space-y-4">
+                         <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">Canlı Sonuçlar</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div id="g_roi-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">Yatırım Getirisi (ROI)</h4><h3 id="g_roi-result" class="text-3xl font-extrabold mt-1">%0.00</h3></div>
+                            <div id="g_roas-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">Reklam Harcaması Getirisi (ROAS)</h4><h3 id="g_roas-result" class="text-3xl font-extrabold mt-1">0.00x</h3></div>
+                        </div>
+                         <div class="bg-gray-800 p-4 rounded-lg"><div class="flex justify-between items-center"><span class="font-medium text-gray-300">Net Kâr</span><span id="g_profit-result" class="font-bold text-lg text-white">0,00 ₺</span></div><div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-700"><span class="font-medium text-gray-300">Edinme Başına Maliyet (CPA)</span><span id="g_cpa-result" class="font-bold text-lg text-white">0,00 ₺</span></div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- E-Ticaret Sekmesi -->
+            <div id="ecommerce" class="tab-pane hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                     <form id="ecommerce-form" class="space-y-5">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">E-Ticaret Girdileri</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label for="e_siparis" class="block text-sm font-medium text-gray-300 mb-2">Sipariş Sayısı</label><input type="number" id="e_siparis" value="1000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                            <div><label for="e_aov" class="block text-sm font-medium text-gray-300 mb-2">Ortalama Sepet (AOV)</label><input type="number" id="e_aov" value="800" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div><label for="e_marj" class="block text-sm font-medium text-gray-300 mb-2">Brüt Marj %</label><input type="number" id="e_marj" value="45" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                             <div><label for="e_iade" class="block text-sm font-medium text-gray-300 mb-2">İade Oranı %</label><input type="number" id="e_iade" value="5" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                         <div><label for="e_paz" class="block text-sm font-medium text-gray-300 mb-2">Toplam Pazarlama Harcaması</label><input type="number" id="e_paz" value="100000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                    </form>
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">E-Ticaret Sonuçları</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">MER</h4><h3 id="e_mer-result" class="text-3xl font-extrabold mt-1">0.00x</h3></div>
+                             <div id="e_roi-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">ROI</h4><h3 id="e_roi-result" class="text-3xl font-extrabold mt-1">%0.00</h3></div>
+                        </div>
+                         <div class="bg-gray-800 p-4 rounded-lg"><div class="flex justify-between items-center"><span class="font-medium text-gray-300">Net Gelir</span><span id="e_net_gelir-result" class="font-bold text-lg text-white">0,00 ₺</span></div><div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-700"><span class="font-medium text-gray-300">Brüt Kâr</span><span id="e_brut_kar-result" class="font-bold text-lg text-white">0,00 ₺</span></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Generation Sekmesi -->
+            <div id="leadgen" class="tab-pane hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                     <form id="leadgen-form" class="space-y-5">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">Lead-Gen Huni Girdileri</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div><label for="l_trafik" class="block text-sm font-medium text-gray-300 mb-2">Trafik (Tıklama)</label><input type="number" id="l_trafik" value="20000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                             <div><label for="l_cpc" class="block text-sm font-medium text-gray-300 mb-2">CPC</label><input type="number" id="l_cpc" value="2.5" step="0.01" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label for="l_lead_pct" class="block text-sm font-medium text-gray-300 mb-2">Lead Oranı %</label><input type="number" id="l_lead_pct" value="5" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                            <div><label for="l_close_pct" class="block text-sm font-medium text-gray-300 mb-2">Kapanış Oranı %</label><input type="number" id="l_close_pct" value="10" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                           <div><label for="l_deal" class="block text-sm font-medium text-gray-300 mb-2">Ortalama İş Hacmi</label><input type="number" id="l_deal" value="15000" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                           <div><label for="l_marj" class="block text-sm font-medium text-gray-300 mb-2">Brüt Marj %</label><input type="number" id="l_marj" value="60" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                    </form>
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">Lead-Gen Sonuçları</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">CAC</h4><h3 id="l_cac-result" class="text-3xl font-extrabold mt-1">0,00 ₺</h3></div>
+                             <div id="l_roi-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">ROI</h4><h3 id="l_roi-result" class="text-3xl font-extrabold mt-1">%0.00</h3></div>
+                        </div>
+                         <div class="bg-gray-800 p-4 rounded-lg"><div class="flex justify-between items-center"><span class="font-medium text-gray-300">Toplam Lead</span><span id="l_leads-result" class="font-bold text-lg text-white">0</span></div><div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-700"><span class="font-medium text-gray-300">Toplam Satış</span><span id="l_sales-result" class="font-bold text-lg text-white">0</span></div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SaaS Sekmesi -->
+            <div id="saas" class="tab-pane hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                     <form id="saas-form" class="space-y-5">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">SaaS / Abonelik Girdileri</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div><label for="s_arpu" class="block text-sm font-medium text-gray-300 mb-2">ARPU (Aylık)</label><input type="number" id="s_arpu" value="250" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                             <div><label for="s_churn" class="block text-sm font-medium text-gray-300 mb-2">Aylık Churn %</label><input type="number" id="s_churn" value="4" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                           <div><label for="s_cac" class="block text-sm font-medium text-gray-300 mb-2">CAC</label><input type="number" id="s_cac" value="600" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                           <div><label for="s_marj" class="block text-sm font-medium text-gray-300 mb-2">Brüt Marj %</label><input type="number" id="s_marj" value="80" class="w-full bg-gray-800 border border-gray-700 text-white rounded-lg p-3"></div>
+                        </div>
+                    </form>
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">SaaS Sonuçları</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                             <div class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">LTV:CAC Oranı</h4><h3 id="s_ltv_cac-result" class="text-3xl font-extrabold mt-1">0.00x</h3></div>
+                             <div class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">Geri Ödeme Süresi</h4><h3 id="s_payback-result" class="text-3xl font-extrabold mt-1">-- Ay</h3></div>
+                        </div>
+                         <div class="bg-gray-800 p-4 rounded-lg"><div class="flex justify-between items-center"><span class="font-medium text-gray-300">LTV (Müşteri Yaşam Boyu Değeri)</span><span id="s_ltv-result" class="font-bold text-lg text-white">0,00 ₺</span></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Senaryo Simülatörü Sekmesi -->
+            <div id="scenario" class="tab-pane hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Simülasyon Kontrolleri -->
+                    <div class="space-y-8">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">"What-If" Analizi (Genel Kampanya Bazlı)</h2>
+                        <p class="text-gray-400 text-sm -mt-2">Aşağıdaki kaydırıcıları kullanarak "Genel Kampanya" sekmesindeki temel varsayımlarınızı değiştirin ve sonuçlara anlık etkisini görün.</p>
+                        
+                        <div>
+                            <label for="sc_budget_slider" class="block text-sm font-medium text-gray-300 mb-2 flex justify-between"><span>Bütçe Değişimi</span><span id="sc_budget_label" class="font-bold text-red-400">0%</span></label>
+                            <input type="range" id="sc_budget_slider" min="-50" max="100" value="0" step="5" class="w-full">
+                        </div>
+                        <div>
+                            <label for="sc_cr_slider" class="block text-sm font-medium text-gray-300 mb-2 flex justify-between"><span>Dönüşüm Oranı (CR) Değişimi</span><span id="sc_cr_label" class="font-bold text-red-400">0%</span></label>
+                            <input type="range" id="sc_cr_slider" min="-50" max="100" value="0" step="5" class="w-full">
+                        </div>
+                        <div>
+                            <label for="sc_aov_slider" class="block text-sm font-medium text-gray-300 mb-2 flex justify-between"><span>Ortalama Sipariş Değeri (AOV) Değişimi</span><span id="sc_aov_label" class="font-bold text-red-400">0%</span></label>
+                            <input type="range" id="sc_aov_slider" min="-50" max="100" value="0" step="5" class="w-full">
+                        </div>
+                    </div>
+            
+                    <!-- Simülasyon Sonuçları -->
+                    <div id="scenario-results" class="space-y-4">
+                        <h2 class="text-xl font-bold text-white border-b border-red-500/30 pb-2">Simülasyon Sonuçları</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div id="sc_roi-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">Yeni ROI</h4><h3 id="sc_roi-result" class="text-3xl font-extrabold mt-1">%0.00</h3></div>
+                            <div id="sc_roas-card" class="result-card bg-gray-800 p-4 rounded-lg text-center"><h4 class="text-sm font-medium text-gray-400">Yeni ROAS</h4><h3 id="sc_roas-result" class="text-3xl font-extrabold mt-1">0.00x</h3></div>
+                        </div>
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex justify-between items-center"><span class="font-medium text-gray-300">Yeni Net Kâr</span><span id="sc_profit-result" class="font-bold text-lg text-white">0,00 ₺</span></div>
+                            <div class="flex justify-between items-center mt-2 pt-2 border-t border-gray-700"><span class="font-medium text-gray-300">Yeni CPA</span><span id="sc_cpa-result" class="font-bold text-lg text-white">0,00 ₺</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- SEKME YÖNETİMİ ---
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.dataset.tab;
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                tabPanes.forEach(pane => {
+                    pane.id === targetTab ? pane.classList.remove('hidden') : pane.classList.add('hidden');
+                });
+            });
+        });
+
+        // --- HESAPLAMA MANTIĞI ---
+        const trlFormatter = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+        function calculateAll() {
+            // --- Genel Kampanya Hesaplamaları ---
+            const g_budget = parseFloat(document.getElementById('g_budget').value) || 0;
+            const g_cpc = parseFloat(document.getElementById('g_cpc').value) || 0;
+            const g_cr_base = (parseFloat(document.getElementById('g_cr').value) || 0) / 100;
+            const g_aov_base = parseFloat(document.getElementById('g_aov').value) || 0;
+            const g_margin = (parseFloat(document.getElementById('g_margin').value) || 0) / 100;
+            const g_fixedCosts = parseFloat(document.getElementById('g_fixed_costs').value) || 0;
+
+            const g_clicks = g_cpc > 0 ? g_budget / g_cpc : 0;
+            const g_conversions = g_clicks * g_cr_base;
+            const g_revenue = g_conversions * g_aov_base;
+            const g_grossProfit = g_revenue * g_margin;
+            const g_totalCost = g_budget + g_fixedCosts;
+            const g_profit = g_grossProfit - g_totalCost;
+            const g_roas = g_budget > 0 ? g_revenue / g_budget : 0;
+            const g_roi = g_totalCost > 0 ? (g_profit / g_totalCost) * 100 : 0;
+            const g_cpa = g_conversions > 0 ? g_budget / g_conversions : 0;
+
+            document.getElementById('g_roi-result').textContent = `${g_roi.toFixed(2)}%`;
+            document.getElementById('g_roas-result').textContent = `${g_roas.toFixed(2)}x`;
+            document.getElementById('g_profit-result').textContent = trlFormatter.format(g_profit);
+            document.getElementById('g_cpa-result').textContent = trlFormatter.format(g_cpa);
+            updateCardColor(document.getElementById('g_roi-card'), g_roi);
+
+            // --- E-Ticaret Hesaplamaları ---
+            const e_siparis = parseFloat(document.getElementById('e_siparis').value) || 0;
+            const e_aov = parseFloat(document.getElementById('e_aov').value) || 0;
+            const e_marj = (parseFloat(document.getElementById('e_marj').value) || 0) / 100;
+            const e_iade = (parseFloat(document.getElementById('e_iade').value) || 0) / 100;
+            const e_paz = parseFloat(document.getElementById('e_paz').value) || 0;
+
+            const e_toplam_gelir = e_siparis * e_aov;
+            const e_net_gelir = e_toplam_gelir * (1 - e_iade);
+            const e_brut_kar = e_net_gelir * e_marj;
+            const e_mer = e_paz > 0 ? e_toplam_gelir / e_paz : 0;
+            const e_roi = e_paz > 0 ? ((e_brut_kar - e_paz) / e_paz) * 100 : 0;
+            
+            document.getElementById('e_mer-result').textContent = `${e_mer.toFixed(2)}x`;
+            document.getElementById('e_roi-result').textContent = `${e_roi.toFixed(2)}%`;
+            document.getElementById('e_net_gelir-result').textContent = trlFormatter.format(e_net_gelir);
+            document.getElementById('e_brut_kar-result').textContent = trlFormatter.format(e_brut_kar);
+            updateCardColor(document.getElementById('e_roi-card'), e_roi);
+
+            // --- Lead Generation Hesaplamaları ---
+            const l_trafik = parseFloat(document.getElementById('l_trafik').value) || 0;
+            const l_cpc = parseFloat(document.getElementById('l_cpc').value) || 0;
+            const l_lead_pct = (parseFloat(document.getElementById('l_lead_pct').value) || 0) / 100;
+            const l_close_pct = (parseFloat(document.getElementById('l_close_pct').value) || 0) / 100;
+            const l_deal = parseFloat(document.getElementById('l_deal').value) || 0;
+            const l_marj = (parseFloat(document.getElementById('l_marj').value) || 0) / 100;
+            
+            const l_paz = l_trafik * l_cpc;
+            const l_leads = l_trafik * l_lead_pct;
+            const l_sales = l_leads * l_close_pct;
+            const l_gelir = l_sales * l_deal;
+            const l_brut_kar = l_gelir * l_marj;
+            const l_cac = l_sales > 0 ? l_paz / l_sales : 0;
+            const l_roi = l_paz > 0 ? ((l_brut_kar - l_paz) / l_paz) * 100 : 0;
+
+            document.getElementById('l_cac-result').textContent = trlFormatter.format(l_cac);
+            document.getElementById('l_roi-result').textContent = `${l_roi.toFixed(2)}%`;
+            document.getElementById('l_leads-result').textContent = l_leads.toFixed(1);
+            document.getElementById('l_sales-result').textContent = l_sales.toFixed(1);
+            updateCardColor(document.getElementById('l_roi-card'), l_roi);
+
+            // --- SaaS Hesaplamaları ---
+            const s_arpu = parseFloat(document.getElementById('s_arpu').value) || 0;
+            const s_churn = (parseFloat(document.getElementById('s_churn').value) || 0) / 100;
+            const s_marj = (parseFloat(document.getElementById('s_marj').value) || 0) / 100;
+            const s_cac = parseFloat(document.getElementById('s_cac').value) || 0;
+
+            const s_ltv = s_churn > 0 ? (s_arpu * s_marj / s_churn) : 0;
+            const s_ltv_cac = s_cac > 0 ? s_ltv / s_cac : 0;
+            const s_aylik_kar = s_arpu * s_marj;
+            const s_payback = s_aylik_kar > 0 ? s_cac / s_aylik_kar : 0;
+
+            document.getElementById('s_ltv_cac-result').textContent = `${s_ltv_cac.toFixed(2)}x`;
+            document.getElementById('s_payback-result').textContent = s_payback > 0 ? `${s_payback.toFixed(1)} Ay` : '-- Ay';
+            document.getElementById('s_ltv-result').textContent = trlFormatter.format(s_ltv);
+
+            // --- Senaryo Simülatörü Hesaplamaları ---
+            const budget_adj = parseFloat(document.getElementById('sc_budget_slider').value) || 0;
+            const cr_adj = parseFloat(document.getElementById('sc_cr_slider').value) || 0;
+            const aov_adj = parseFloat(document.getElementById('sc_aov_slider').value) || 0;
+            
+            document.getElementById('sc_budget_label').textContent = `${budget_adj}%`;
+            document.getElementById('sc_cr_label').textContent = `${cr_adj}%`;
+            document.getElementById('sc_aov_label').textContent = `${aov_adj}%`;
+
+            const sc_budget = g_budget * (1 + budget_adj / 100);
+            const sc_cr = g_cr_base * (1 + cr_adj / 100);
+            const sc_aov = g_aov_base * (1 + aov_adj / 100);
+            
+            const sc_clicks = g_cpc > 0 ? sc_budget / g_cpc : 0;
+            const sc_conversions = sc_clicks * sc_cr;
+            const sc_revenue = sc_conversions * sc_aov;
+            const sc_grossProfit = sc_revenue * g_margin;
+            const sc_totalCost = sc_budget + g_fixedCosts;
+            const sc_profit = sc_grossProfit - sc_totalCost;
+            const sc_roas = sc_budget > 0 ? sc_revenue / sc_budget : 0;
+            const sc_roi = sc_totalCost > 0 ? (sc_profit / sc_totalCost) * 100 : 0;
+            const sc_cpa = sc_conversions > 0 ? sc_budget / sc_conversions : 0;
+            
+            document.getElementById('sc_roi-result').textContent = `${sc_roi.toFixed(2)}%`;
+            document.getElementById('sc_roas-result').textContent = `${sc_roas.toFixed(2)}x`;
+            document.getElementById('sc_profit-result').textContent = trlFormatter.format(sc_profit);
+            document.getElementById('sc_cpa-result').textContent = trlFormatter.format(sc_cpa);
+            updateCardColor(document.getElementById('sc_roi-card'), sc_roi);
+        }
+
+        function updateCardColor(cardElement, value) {
+            cardElement.classList.remove('positive', 'negative');
+            if (value > 0) cardElement.classList.add('positive');
+            else if (value < 0) cardElement.classList.add('negative');
+        }
+        
+        document.getElementById('tab-content').addEventListener('input', calculateAll);
+        document.addEventListener('DOMContentLoaded', () => {
+             // Populate static panes
+            document.getElementById('guide').innerHTML = `<div class="prose prose-invert max-w-none text-gray-300">
+                <h2 class="text-2xl font-bold text-white">Hoş Geldiniz!</h2>
+                <p>Bu platform, farklı iş modellerine sahip pazarlama kampanyalarınızın finansal performansını bütünsel olarak analiz etmeniz, bütçe optimizasyonu yapmanız ve stratejik kararlar almanız için tasarlanmıştır.</p>
+                <h3 class="text-xl font-semibold text-white mt-4">Hangi Sekmeyi Kullanmalısınız?</h3>
+                <ul>
+                    <li><strong>Genel Kampanya:</strong> Hızlı ve temel metriklerle (CPC, CR, AOV) bir kampanyanın potansiyelini görmek için idealdir.</li>
+                    <li><strong>E-Ticaret:</strong> Sipariş sayısı, sepet tutarı ve iade oranları gibi net e-ticaret verileriniz varsa bu bölümü kullanın.</li>
+                    <li><strong>Lead Generation:</strong> Müşteri kazanım huninizi (trafik > lead > satış) modellemek ve CAC (Müşteri Edinme Maliyeti) hesaplamak için burayı seçin.</li>
+                    <li><strong>SaaS / Abonelik:</strong> ARPU, Churn, LTV gibi abonelik tabanlı metriklerle işinizin sağlığını ölçmek için bu analizi kullanın.</li>
+                    <li><strong>Senaryo Simülatörü:</strong> "Genel Kampanya" modelindeki varsayımlarınızı değiştirerek potansiyel sonuçları görmek için bu interaktif aracı kullanın.</li>
+                </ul>
+                <p>Herhangi bir sekmedeki değerleri değiştirdiğinizde, sonuçlar anında güncellenir.</p></div>`;
+            calculateAll();
+        });
+
+    </script>
+</body>
+</html>
+
